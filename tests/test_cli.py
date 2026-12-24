@@ -2829,6 +2829,34 @@ def test_cli_sessions_sort_options_and_default(tmp_path):
     ]
 
 
+@pytest.mark.parametrize("order", [[], ["--sort", "count"], ["--sort", "name"]])
+def test_cli_sessions_json_matches_default_on_one_line(tmp_path, order):
+    for note, session in [
+        ("first", "zeta"),
+        ("second", "alpha"),
+        ("third", "mid"),
+        ("fourth", "mid"),
+    ]:
+        saved = _run(tmp_path, "remember", note, "--session", session)
+        assert saved.returncode == 0, saved.stderr
+
+    default = _run(tmp_path, "sessions", *order)
+    result = _run(tmp_path, "sessions", "--json", *order)
+    assert result.returncode == 0, result.stderr
+    assert default.returncode == 0, default.stderr
+    assert len(result.stdout.splitlines()) == 1
+    assert list(json.loads(result.stdout).items()) == list(json.loads(default.stdout).items())
+    assert result.stderr == ""
+    assert len(default.stdout.splitlines()) > 1
+
+
+def test_cli_sessions_json_empty_store(empty_store_dir):
+    result = _run(empty_store_dir, "sessions", "--json")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == "{}\n"
+    assert result.stderr == ""
+
+
 def test_cli_sessions_sort_invalid_choice_fails(tmp_path):
     result = _run(tmp_path, "sessions", "--sort", "bogus")
     assert result.returncode == 2

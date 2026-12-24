@@ -1312,7 +1312,7 @@ def cmd_sessions(args) -> int:
         counts = dict(sorted(counts.items(), key=lambda item: (-item[1], item[0])))
     elif args.sort == "name":
         counts = dict(sorted(counts.items(), key=lambda item: item[0]))
-    _print_json(counts)
+    _print_json(counts, single_line=args.json)
     return 0
 
 
@@ -3888,6 +3888,7 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Order sessions by count (highest first) or name.",
     )
+    p.add_argument("--json", action="store_true", help="Print the JSON result on one line.")
     p.set_defaults(func=cmd_sessions)
     sess = p.add_subparsers(dest="sessions_command")
     sp = sess.add_parser("prune", help="Delete empty or stale sessions.")
